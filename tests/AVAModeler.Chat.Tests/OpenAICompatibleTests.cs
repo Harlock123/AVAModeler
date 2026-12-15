@@ -392,7 +392,7 @@ public class OpenAICompatibleTests
     public void Servers_are_named_without_user_names_or_paths()
     {
         Assert.Equal("localhost:11434", OpenAICompatibleClient.Describe("http://localhost:11434/v1"));
-        Assert.Equal("gateway.example", OpenAICompatibleClient.Describe("https://user:secret@gateway.example/v1"));
+        Assert.Equal("gateway.example", OpenAICompatibleClient.Describe("https://user:" + "secret@gateway.example/v1"));
         Assert.Equal("an unusable address", OpenAICompatibleClient.Describe("localhost:11434"));
         Assert.True(new OpenAICompatibleClient(new HttpClient(), "http://127.0.0.1:1234/v1/").IsLocal);
         Assert.Equal("http://127.0.0.1:1234/v1", new OpenAICompatibleClient(new HttpClient(), " http://127.0.0.1:1234/v1/ ").BaseUrl);

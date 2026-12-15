@@ -721,8 +721,9 @@ your own programs can open (no network).
   object AVALightWave's scene uses.
 - **File › Send to AVALightWave** puts the open object in AVALightWave's scene (a saved object by its file, an unsaved
   one as a copy in the `hub` folder beside `preferences.json`); sent again, it updates the same scene object. If
-  AVALightWave isn't running it's started with the object (found beside AVA Modeler, in a folder beside it, on the PATH,
-  through `AVALIGHTWAVE_PATH`, or where Preferences says).
+  AVALightWave isn't running it's started with the object (found beside AVA Modeler, in a folder beside it, on macOS
+  as `AVALightWave.app` beside `AVAModeler.app`, on the PATH, through `AVALIGHTWAVE_PATH`, or where Preferences says;
+  a path to `AVALightWave.app` means the program inside it).
 - **Live sync**: while the open object is linked to an object in AVALightWave's scene (after Edit in Modeler or Send
   to AVALightWave), every change shows up there a moment after you stop editing, without saving: AVA Modeler writes a
   copy into its hub folder (one file per link, replaced whole each time) and sends `object_changed`. It waits while a
@@ -765,13 +766,28 @@ push to `main`. Each download is one self-contained executable: no .NET install 
 | macOS | `AVAModeler-osx-arm64.tar.gz` (Apple silicon), `AVAModeler-osx-x64.tar.gz` (Intel) |
 | Linux | `AVAModeler-linux-x64.tar.gz`, `AVAModeler-linux-arm64.tar.gz`, `AVAModeler-linux-arm.tar.gz` |
 
+- **Windows:** unzip and run `AVAModeler.exe`.
+- **macOS:** untar and open `AVAModeler.app` (drag it to Applications if you like). It opens as an app, with its icon
+  in Finder and the Dock, not in a Terminal window. The builds aren't signed with a developer certificate, so the
+  first time, right-click `AVAModeler.app` and choose Open (or run `xattr -dr com.apple.quarantine AVAModeler.app`).
+- **Linux:** untar and run `./AVAModeler` (or `./AVAModeler spaceship.lwo`). To put it in the app launcher (Omarchy's
+  included) with its icon, and offer it for object files in the file manager, run `./AVAModeler install-desktop`
+  once; again if you move it, and `./AVAModeler uninstall-desktop` takes it out. It writes
+  `~/.local/share/applications/avamodeler.desktop` and the icon, and needs no root.
+
 ```bash
-tar -xzf AVAModeler-linux-x64.tar.gz     # or linux-arm64, linux-arm, osx-arm64, osx-x64
+tar -xzf AVAModeler-linux-x64.tar.gz     # or linux-arm64, linux-arm
 ./AVAModeler                             # or ./AVAModeler spaceship.lwo
+./AVAModeler install-desktop             # once: AVA Modeler in the app launcher
 ```
 
-On Windows, unzip and run `AVAModeler.exe`. On macOS, if Gatekeeper refuses to open it, run
-`xattr -d com.apple.quarantine AVAModeler` once.
+**The icon** (AVA Modeler's own): a cube in wireframe on a floor grid, its points marked and its top polygon
+selected; AVALightWave's is the same cube shaded under a spotlight. It is drawn in
+`src/AVAModeler/Assets/Icon/AppIcon.svg` (and `AppIcon-small.svg`, simpler, for 16 to 24 px); `make-icons.sh` beside
+them renders `AppIcon.ico` (the Windows .exe's `ApplicationIcon`, and every window's icon by `App.axaml`'s style),
+`AppIcon.png` (the desktop entry's) and `AppIcon.icns` (the app bundle's). The build puts the macOS program in
+`AVAModeler.app` with the icon and `packaging/macos/Info.plist`, on Linux like everything else: the SDK has already
+signed the program ad hoc, which is all Apple silicon asks.
 
 ## Using it
 
@@ -996,7 +1012,8 @@ file is never written over unless asked to. `--no-plugins` skips the plugins fol
 ### Setting up Claude Code
 
 Use the downloaded program (or a build: `dotnet build -c Release`, then `src/AVAModeler/bin/Release/net10.0/AVAModeler`).
-Don't use `dotnet run` for an MCP server: it prints build messages to the same stream.
+Don't use `dotnet run` for an MCP server: it prints build messages to the same stream. On macOS the program is inside
+the app bundle: `/path/to/AVAModeler.app/Contents/MacOS/AVAModeler`.
 
 ```bash
 claude mcp add avamodeler -- /path/to/AVAModeler --mcp                  # headless

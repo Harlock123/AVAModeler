@@ -169,4 +169,30 @@ public class HubTests
         }
         finally { Directory.Delete(root, true); }
     }
+
+    [Fact]
+    public void On_macOS_the_other_apps_bundle_beside_this_ones_is_found()
+    {
+        var root = Temp();
+        try
+        {
+            var name = OperatingSystem.IsWindows() ? "AVAModeler.exe" : "AVAModeler";
+            // This program is AVALightWave.app/Contents/MacOS/AVALightWave, in an Applications folder.
+            var me = Directory.CreateDirectory(Path.Combine(root, "Applications", "AVALightWave.app", "Contents", "MacOS")).FullName;
+            Assert.Equal(Path.Combine(root, "Applications", "AVALightWave.app"), AppLauncher.BundleOf(me));
+            Assert.Equal(Path.Combine(root, "Applications", "AVALightWave.app"), AppLauncher.BundleOf(me + Path.DirectorySeparatorChar));
+            Assert.Null(AppLauncher.BundleOf(root));
+            Assert.Null(AppLauncher.BundleOf(Path.Combine(root, "x", "Contents", "MacOS")));
+            var launcher = new AppLauncher(HubProtocol.Modeler) { BaseDirectory = me, SearchPath = "", Start = _ => true };
+            Assert.Null(launcher.Find());
+
+            var other = Directory.CreateDirectory(Path.Combine(root, "Applications", "AVAModeler.app", "Contents", "MacOS")).FullName;
+            File.WriteAllText(Path.Combine(other, name), "");
+            Assert.Equal(Path.Combine(other, name), launcher.Find());
+            // A setting naming the bundle means the program inside it.
+            var plain = new AppLauncher(HubProtocol.Modeler) { BaseDirectory = Path.Combine(root, "elsewhere"), SearchPath = "", Start = _ => true };
+            Assert.Equal(Path.Combine(other, name), plain.Find(Path.Combine(root, "Applications", "AVAModeler.app")));
+        }
+        finally { Directory.Delete(root, true); }
+    }
 }

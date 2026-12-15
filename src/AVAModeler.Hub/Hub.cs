@@ -332,8 +332,10 @@ public static class HubFiles
 
 /// <summary>
 /// Finds and starts the other app when it isn't on the hub: a path the person set, an environment variable
-/// (AVAMODELER_PATH, AVALIGHTWAVE_PATH), beside this program, in a sibling folder named after it, or on the PATH. An
-/// object file and its link go on the command line (<c>file --hub-link id</c>).
+/// (AVAMODELER_PATH, AVALIGHTWAVE_PATH), beside this program, in a sibling folder named after it, beside this app's
+/// macOS bundle (<c>AVAModeler.app</c> and <c>AVALightWave.app</c> side by side, as in Applications), or on the PATH. A
+/// macOS bundle (<c>Name.app</c>) given as the path means the program in its <c>Contents/MacOS</c>. An object file and
+/// its link go on the command line (<c>file --hub-link id</c>).
 /// </summary>
 public sealed class AppLauncher(string app)
 {
@@ -366,6 +368,8 @@ public sealed class AppLauncher(string app)
             yield return BaseDirectory;
             var parent = Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(BaseDirectory));
             if (parent != null) yield return Path.Combine(parent, app);
+            // This program in a macOS bundle (Name.app/Contents/MacOS): the other's bundle beside it.
+            if (BundleOf(BaseDirectory) is { } bundle && Path.GetDirectoryName(bundle) is { } apps) yield return Path.Combine(apps, app + ".app");
             foreach (var dir in (SearchPath ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries)) yield return dir;
         }
         foreach (var c in Candidates())
@@ -374,6 +378,9 @@ public sealed class AppLauncher(string app)
             if (File.Exists(c) && (Path.GetFileName(c).Equals(FileName, StringComparison.OrdinalIgnoreCase) || c.EndsWith(app + ".dll", StringComparison.OrdinalIgnoreCase))) return Path.GetFullPath(c);
             if (Directory.Exists(c))
             {
+                if (c.TrimEnd('/', '\\').EndsWith(".app", StringComparison.OrdinalIgnoreCase)
+                    && File.Exists(Path.Combine(c, "Contents", "MacOS", FileName)))
+                    return Path.GetFullPath(Path.Combine(c, "Contents", "MacOS", FileName));
                 var exe = Path.Combine(c, FileName);
                 if (File.Exists(exe)) return Path.GetFullPath(exe);
                 var dll = Path.Combine(c, app + ".dll");
@@ -381,6 +388,16 @@ public sealed class AppLauncher(string app)
             }
         }
         return null;
+    }
+
+    /// <summary>The macOS bundle (<c>Name.app</c>) a folder is the <c>Contents/MacOS</c> of, or null.</summary>
+    public static string? BundleOf(string folder)
+    {
+        var macOS = Path.TrimEndingDirectorySeparator(folder);
+        var contents = Path.GetDirectoryName(macOS);
+        var bundle = contents == null ? null : Path.GetDirectoryName(contents);
+        return bundle != null && Path.GetFileName(macOS) == "MacOS" && Path.GetFileName(contents) == "Contents"
+            && bundle.EndsWith(".app", StringComparison.OrdinalIgnoreCase) ? bundle : null;
     }
 
     /// <summary>

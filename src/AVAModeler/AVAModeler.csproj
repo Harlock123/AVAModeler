@@ -6,6 +6,8 @@
     <RootNamespace>AVAModeler</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- The .exe's icon on Windows (Explorer, shortcuts, the taskbar). Assets/Icon/make-icons.sh makes it. -->
+    <ApplicationIcon>Assets\Icon\AppIcon.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.1.4" />
@@ -20,7 +22,11 @@
     <ProjectReference Include="..\AVAModeler.Hub\AVAModeler.Hub.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <AvaloniaResource Include="Assets\**" />
+    <AvaloniaResource Include="Assets\**" Exclude="Assets\Icon\**" />
+    <!-- Every window's icon (App.axaml's Window style): the title bar, and the taskbar on Windows and X11. -->
+    <AvaloniaResource Include="Assets\Icon\AppIcon.ico" />
+    <!-- The 512 px picture install-desktop puts beside the Linux desktop entry. -->
+    <EmbeddedResource Include="Assets\Icon\AppIcon.png" LogicalName="AppIcon.png" />
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="AVAModeler.UI.Tests" />

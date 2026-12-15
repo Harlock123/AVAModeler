@@ -432,6 +432,8 @@ test-results/
 
 # Icon must end with two \r
 Icon
+# ...and without the \r it would catch the app's icon folder, which is source: keep it.
+!/src/AVAModeler/Assets/Icon/
 
 
 # Thumbnails

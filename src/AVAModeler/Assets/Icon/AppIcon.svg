@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <!-- AVA Modeler's icon: a cube in wireframe on a floor grid, its points marked and its top polygon selected, as
+       the modeler edits it. AVALightWave's icon is the same cube on the same grid, shaded and lit, so the two read
+       as a pair. Original artwork (no product's logo). The source of AppIcon.ico, AppIcon.png and AppIcon.icns
+       (with AppIcon-small.svg for the smallest sizes): run make-icons.sh beside it after changing it. -->
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c2647"/>
+      <stop offset="1" stop-color="#070912"/>
+    </linearGradient>
+    <radialGradient id="fade" cx="128" cy="172" r="118" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#fff" stop-opacity="1"/>
+      <stop offset="0.6" stop-color="#fff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="floor"><rect width="256" height="256" fill="url(#fade)"/></mask>
+    <clipPath id="tile"><rect x="8" y="8" width="240" height="240" rx="40"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect width="256" height="256" fill="url(#sky)"/>
+    <!-- the floor grid, fading out from under the cube -->
+    <path mask="url(#floor)" fill="none" stroke="#2bb3c0" stroke-width="2" stroke-opacity="0.55"
+          d="M45.3,19.8 L-230.3,199.1 M45.3,19.8 L486.3,131.9 M89.4,31.0 L-186.2,210.4 M17.7,37.7 L458.7,149.8
+             M133.5,42.2 L-142.1,221.6 M-9.8,55.7 L431.2,167.7 M177.6,53.4 L-98.0,232.8 M-37.4,73.6 L403.6,185.7
+             M221.7,64.6 L-53.9,244.0 M-64.9,91.5 L376.0,203.6 M265.8,75.8 L-9.8,255.2 M-92.5,109.5 L348.5,221.5
+             M309.9,87.0 L34.3,266.4 M-120.0,127.4 L320.9,239.5 M354.0,98.2 L78.4,277.6 M-147.6,145.3 L293.4,257.4
+             M398.1,109.4 L122.5,288.8 M-175.2,163.3 L265.8,275.4 M442.2,120.7 L166.6,300.0"/>
+  </g>
+  <rect x="9.5" y="9.5" width="237" height="237" rx="39" fill="none" stroke="#3a4a78" stroke-width="3"/>
+  <!-- the selected polygon: the top face -->
+  <path d="M111.5,41.4 L199.7,63.8 L144.5,99.6 L56.3,77.2 Z" fill="#ffd23f" fill-opacity="0.62"/>
+  <!-- hidden edges, dashed -->
+  <path d="M111.5,136.4 L111.5,41.4 M111.5,136.4 L56.3,172.2 M111.5,136.4 L199.7,158.8" fill="none"
+        stroke="#7fd8ff" stroke-width="4" stroke-opacity="0.5" stroke-dasharray="9 7" stroke-linecap="round"/>
+  <!-- visible edges -->
+  <path d="M111.5,41.4 L199.7,63.8 L199.7,158.8 L144.5,194.6 L56.3,172.2 L56.3,77.2 Z
+           M56.3,77.2 L144.5,99.6 L199.7,63.8 M144.5,99.6 L144.5,194.6" fill="none"
+        stroke="#bff0ff" stroke-width="7" stroke-linejoin="round" stroke-linecap="round"/>
+  <!-- the points -->
+  <g fill="#ff9a2e" stroke="#2a1300" stroke-width="2.5">
+    <rect x="103.5" y="33.4" width="16" height="16" rx="2"/><rect x="191.7" y="55.8" width="16" height="16" rx="2"/>
+    <rect x="136.5" y="91.6" width="16" height="16" rx="2"/><rect x="48.3" y="69.2" width="16" height="16" rx="2"/>
+    <rect x="191.7" y="150.8" width="16" height="16" rx="2"/><rect x="136.5" y="186.6" width="16" height="16" rx="2"/>
+    <rect x="48.3" y="164.2" width="16" height="16" rx="2"/>
+  </g>
+</svg>

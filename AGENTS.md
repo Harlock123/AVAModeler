@@ -15,6 +15,7 @@ Layout workspace that animates and ray-traces scenes. It is C# on .NET 10 and Av
 dotnet build AVAModeler.slnx                      # the SDK version is in global.json (10.0.400 or later)
 dotnet test AVAModeler.slnx                       # every test runs headless: no window opens
 dotnet run --project src/AVAModeler               # run it; an object file as the argument opens in the Modeler
+dotnet run --project src/AVAModeler -- install-desktop   # Linux: the app launcher entry and icon (uninstall-desktop removes them)
 dotnet src/AVAModeler/bin/Debug/net10.0/AVAModeler.dll --mcp   # the MCP server on stdio, no window (not via dotnet run)
 dotnet test tests/AVAModeler.Mcp.Tests            # the MCP server: handlers, whole agent sessions, live mode, processes
 dotnet test tests/AVAModeler.Chat.Tests           # the AI chat's agent loop, against a fake Anthropic API and a fake OpenAI-compatible server
@@ -536,8 +537,8 @@ AVAMODELER_REGOLD=1 dotnet test tests/AVAModeler.Slicing.Tests   # rewrite the r
   to the document modeled), `HubListener` (an app's end; refuses a second copy), `HubClient` (sends, with a short
   timeout: `HubUnavailableException` when the other app isn't there), `HubFiles` (the owner-only `hub/` folder in the
   settings folder for objects handed over without a file) and `AppLauncher` (finds the other program: a setting,
-  `AVAMODELER_PATH`/`AVALIGHTWAVE_PATH`, beside this one, a sibling folder, the PATH; starts it with
-  `file --hub-link id`).
+  `AVAMODELER_PATH`/`AVALIGHTWAVE_PATH`, beside this one, a sibling folder, the other's macOS bundle beside this one's
+  (`BundleOf`), the PATH; a `Name.app` path means its `Contents/MacOS` program; starts it with `file --hub-link id`).
 - `src/AVAModeler.Chat/`: the AI Chat panel's logic, no UI, with two providers (`ChatProvider`): Claude on the
   official Anthropic C# SDK (NuGet `Anthropic`), and any OpenAI-compatible Chat Completions server (Ollama's `/v1`, LM
   Studio, vLLM, llama.cpp, a gateway) on plain `HttpClient` and System.Text.Json (no OpenAI SDK).
@@ -795,6 +796,14 @@ AVAMODELER_REGOLD=1 dotnet test tests/AVAModeler.Slicing.Tests   # rewrite the r
   renderer. A missing image draws the placeholder checker at full strength and `BackdropMapping.Problems` words the
   status-bar note. Agents' backdrop images come through `Workspace.Resolve` (inside the working folder, image types
   only, read and never written).
+- **The icon** is drawn in `src/AVAModeler/Assets/Icon/AppIcon.svg` (and `AppIcon-small.svg` for 16 to 24 px), a pair
+  with AVALightWave's (the same cube and floor grid: wireframe here, shaded and lit there); run
+  `Assets/Icon/make-icons.sh` after changing either and commit the `.ico`, `.png` and `.icns` it writes. Every window
+  gets the icon from a style in `App.axaml`, so new windows need nothing. On macOS the build puts everything published
+  in `AVAModeler.app/Contents/MacOS`, with `packaging/macos/Info.plist` (its version follows `Directory.Build.props`)
+  and the `.icns`, all on Linux with no codesign step; on Linux, `AVAModeler install-desktop` (`Services/DesktopEntry.cs`,
+  run by `Program` before `--mcp` and any window) writes a desktop entry whose `StartupWMClass` is the window's X11
+  class, `AVAModeler`.
 
 ## Making a change
 
@@ -825,4 +834,5 @@ AVAMODELER_REGOLD=1 dotnet test tests/AVAModeler.Slicing.Tests   # rewrite the r
 `.github/workflows/build.yml` builds and tests every push and pull request. It then publishes self-contained
 single-file builds for win-x64/x86/arm64, linux-x64/arm64/arm and osx-x64/arm64. Every run keeps the builds as
 workflow artifacts. Only pushes to `main` replace the assets of the `latest` pre-release, and a `v*` tag makes a
-proper release. After a release it asks the portfolio site to rebuild, if the `SITE_REFRESH_TOKEN` secret is set.
+proper release. The macOS builds are `AVAModeler.app` bundles (see the icon rule above). After a release it asks the
+portfolio site to rebuild, if the `SITE_REFRESH_TOKEN` secret is set.
